@@ -1,0 +1,24 @@
+name: Free USA RDP
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Download Ngrok
+        run: |
+          Invoke-WebRequest https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-windows-amd64.zip -OutFile ngrok.zip
+          Expand-Archive ngrok.zip
+      - name: Connect Ngrok
+        run: .\ngrok\ngrok.exe authtoken သင့်ရဲ့_Ngrok_Auth_Token_ကို_ဒီမှာ_ထည့်ပါ
+      - name: Enable RDP
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+      - name: Start Ngrok
+        run: Start-Process powershell -ArgumentList './ngrok/ngrok.exe tcp 3389'
+      - name: Get RDP Access
+        run: |
+          Write-Host "RDP Address: 0.tcp.ngrok.io:port"
+          Start-Sleep -Seconds 21600
