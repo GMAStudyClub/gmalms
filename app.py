@@ -175,6 +175,20 @@ def get_stream_completion(conn, stream_code):
     return done, total, pct
 
 
+def verify_stream_student(conn, stream_code, student_id):
+    code = (student_id or "").strip().upper()
+    if not code:
+        return None
+    return conn.execute(
+        """
+        SELECT id, student_code, name, class_name, stream_code, status
+        FROM students
+        WHERE UPPER(student_code) = ? AND stream_code = ? AND status = 'Active'
+        """,
+        (code, stream_code),
+    ).fetchone()
+
+
 BASE_STYLE = """
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -186,8 +200,8 @@ BASE_STYLE = """
   .brand { font-weight: 700; font-size: 1.05rem; color: #fff; text-decoration: none; }
   .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .btn {
-    display: inline-block; padding: 7px 12px; border-radius: 7px; border: none;
-    text-decoration: none; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    display: inline-block; padding: 8px 13px; border-radius: 7px; border: none;
+    text-decoration: none; font-size: 0.88rem; font-weight: 600; cursor: pointer;
   }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-dark { background: #334155; color: #fff; }
@@ -206,6 +220,12 @@ BASE_STYLE = """
   }
   .form-group { margin-bottom: 12px; }
   .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+  .id-box {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #eff6ff; border: 1px solid #93c5fd;
+  }
+  .id-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .id-row input { flex: 1 1 200px; }
   .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; font-size: 0.9rem; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
@@ -226,7 +246,8 @@ BASE_STYLE = """
   .table-wrap { overflow-x: auto; }
   .alert-ok { background: #dcfce7; color: #166534; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
   .alert-err { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
-  .note { font-size: 0.85rem; color: #4b5563; margin-top: 10px; line-height: 1.5; }
+  .alert-warn { background: #fef3c7; color: #92400e; padding: 12px; border-radius: 8px; font-weight: 600; }
+  .note { font-size: 0.85rem; color: #4b5563; margin-top: 8px; line-height: 1.5; }
 </style>
 """
 
@@ -243,7 +264,7 @@ INDEX_TEMPLATE = """
   <div class="topbar">
     <a class="brand" href="/">GMA LMS · Grade 12</a>
     <div class="nav-actions">
-      {% if session.get("role") == "admin" %}
+      {% if is_admin %}
         <a class="btn btn-success" href="/admin">Admin Control Panel (Full Access)</a>
         <a class="btn btn-dark" href="/logout">Logout</a>
       {% else %}
@@ -254,9 +275,9 @@ INDEX_TEMPLATE = """
 
   <div class="container">
     <div class="card">
-      <form method="get" action="/">
+      <form method="get" action="/" id="stream-form">
         <label for="stream-select" class="selector-label">ဘာသာတွဲ ရွေးချယ်မယ်</label>
-        <select id="stream-select" name="stream" class="form-control" onchange="this.form.submit()">
+        <select id="stream-select" name="stream" class="form-control" onchange="onStreamChange()">
           {% for code, info in streams.items() %}
             <option value="{{ code }}" {% if code == active_code %}selected{% endif %}>
               {{ info.name }}
@@ -264,55 +285,119 @@ INDEX_TEMPLATE = """
           {% endfor %}
         </select>
       </form>
+
+      {% if not is_admin %}
+        <div id="student-id-box" class="id-box">
+          <form method="post" action="/verify-student">
+            <input type="hidden" name="stream" id="verify-stream-input" value="{{ active_code }}">
+            <label for="student-id-input" class="selector-label" style="margin-bottom:6px;">
+              Admin သတ်မှတ်ပေးထားသော Student ID ထည့်သွင်းရန် ({{ active_code }})
+            </label>
+            <div class="id-row">
+              <input
+                id="student-id-input"
+                name="student_id"
+                type="text"
+                class="form-control"
+                value="{{ entered_student_id }}"
+                placeholder="ဥပမာ - STU-2026-001"
+                required
+              >
+              <button type="submit" class="btn btn-primary">အတည်ပြု လေ့လာမယ်</button>
+              {% if verified_student %}
+                <a class="btn btn-dark" href="/clear-student?stream={{ active_code }}">ID ဖြုတ်မယ်</a>
+              {% endif %}
+            </div>
+            <div class="note">
+              ရွေးချယ်ထားသော <strong>{{ active_stream.name }}</strong> ဘာသာတွဲအတွက် Admin သတ်မှတ်ထားသည့် Student ID မှန်ကန်မှသာ ဤဘာသာတွဲကို လေ့လာခွင့် ရရှိပါမည်။
+            </div>
+          </form>
+        </div>
+      {% else %}
+        <div class="alert-ok" style="margin-top:12px; margin-bottom:0;">
+          School Admin Full Access: ဘာသာတွဲ ၄ မျိုးလုံးကို Student ID မလိုဘဲ စစ်ဆေးကြည့်ရှုနိုင်ပါသည်။
+        </div>
+      {% endif %}
     </div>
 
-    <div class="card hero">
-      <h2 style="margin:0 0 6px 0;">{{ active_stream.name }}</h2>
-      <div>Completion: <strong>{{ completion }}%</strong> ({{ done_count }}/{{ total_count }})</div>
-      <div class="meta-grid">
-        <div><strong>ID:</strong> STU-2026-001</div>
-        <div><strong>Name:</strong> Aung Myo</div>
-        <div><strong>Class:</strong> Grade 12-A</div>
+    {% if auth_error %}
+      <div class="alert-err">{{ auth_error }}</div>
+    {% endif %}
+
+    {% if can_study %}
+      <div class="card hero">
+        <h2 style="margin:0 0 6px 0;">{{ active_stream.name }}</h2>
+        <div>Completion: <strong>{{ completion }}%</strong> ({{ done_count }}/{{ total_count }})</div>
+        <div class="meta-grid">
+          <div><strong>ID:</strong> {{ student_info.student_code }}</div>
+          <div><strong>Name:</strong> {{ student_info.name }}</div>
+          <div><strong>Class:</strong> {{ student_info.class_name }}</div>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h3 style="margin:0 0 8px 0;">သင်ရိုးသစ် ဘာသာရပ်များ (၁ - ၆)</h3>
-      <ul class="subj-list">
-        {% for subj in active_stream.subjects %}
-          <li>{{ subj }}</li>
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">သင်ရိုးသစ် ဘာသာရပ်များ (၁ - ၆)</h3>
+        <ul class="subj-list">
+          {% for subj in active_stream.subjects %}
+            <li>{{ subj }}</li>
+          {% endfor %}
+        </ul>
+
+        <div class="slot7-box">
+          {{ active_stream.slot7_label }}
+        </div>
+
+        <div class="note">
+          မှတ်ချက် — အမှတ်စဉ် ၈၊ ၉၊ ၁၀ ဘာသာရပ်များသည် ဒွါဒသမတန်း (Grade 12) တွင် မပါဝင်တော့ပါ။<br>
+          S = Science, T = Technology, E = Engineering, A = Arts, M = Mathematics, S = Sports
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">Sequential Chapter Checklist</h3>
+        {% for row in lessons %}
+          <form method="post" action="/toggle" class="lesson-row">
+            <div>
+              <div style="font-size:0.8rem; color:#2563eb; font-weight:600;">{{ row.chapter }}</div>
+              <div>{{ row.lesson }}</div>
+            </div>
+            <input type="hidden" name="stream" value="{{ active_code }}">
+            <input type="hidden" name="id" value="{{ row.id }}">
+            {% if row.done %}
+              <button type="submit" class="btn btn-success">✓ Done</button>
+            {% else %}
+              <button type="submit" class="btn btn-danger">✕ Pending</button>
+            {% endif %}
+          </form>
         {% endfor %}
-      </ul>
-
-      <div class="slot7-box">
-        {{ active_stream.slot7_label }}
       </div>
-
-      <div class="note">
-        မှတ်ချက် — အမှတ်စဉ် ၈၊ ၉၊ ၁၀ ဘာသာရပ်များသည် ဒွါဒသမတန်း (Grade 12) တွင် မပါဝင်တော့ပါ။<br>
-        S = Science, T = Technology, E = Engineering, A = Arts, M = Mathematics, S = Sports
+    {% else %}
+      <div class="card">
+        <div class="alert-warn">
+          {{ active_stream.name }} ဘာသာတွဲကို လေ့လာရန် အထက်ပါ Student ID အကွက်တွင် Admin သတ်မှတ်ပေးထားသော မှန်ကန်သည့် ID ကို ထည့်သွင်းပြီး အတည်ပြုပါ။
+        </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin:0 0 8px 0;">Sequential Chapter Checklist</h3>
-      {% for row in lessons %}
-        <form method="post" action="/toggle" class="lesson-row">
-          <div>
-            <div style="font-size:0.8rem; color:#2563eb; font-weight:600;">{{ row.chapter }}</div>
-            <div>{{ row.lesson }}</div>
-          </div>
-          <input type="hidden" name="stream" value="{{ active_code }}">
-          <input type="hidden" name="id" value="{{ row.id }}">
-          {% if row.done %}
-            <button type="submit" class="btn btn-success">✓ Done</button>
-          {% else %}
-            <button type="submit" class="btn btn-danger">✕ Pending</button>
-          {% endif %}
-        </form>
-      {% endfor %}
-    </div>
+    {% endif %}
   </div>
+
+  <script>
+    function onStreamChange() {
+      var sel = document.getElementById("stream-select");
+      var verifyInput = document.getElementById("verify-stream-input");
+      var idBox = document.getElementById("student-id-box");
+      var idField = document.getElementById("student-id-input");
+      if (verifyInput && sel) {
+        verifyInput.value = sel.value;
+      }
+      if (idBox) {
+        idBox.style.display = "block";
+      }
+      if (idField) {
+        idField.focus();
+      }
+      document.getElementById("stream-form").submit();
+    }
+  </script>
 </body>
 </html>
 """
@@ -437,7 +522,7 @@ ADMIN_TEMPLATE = """
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 10px 0;">ကျောင်းသားစာရင်း Control Panel</h3>
+      <h3 style="margin:0 0 10px 0;">ကျောင်းသားစာရင်း Control Panel (သတ်မှတ် Student ID များ)</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -445,7 +530,7 @@ ADMIN_TEMPLATE = """
               <th>Student ID</th>
               <th>Name</th>
               <th>Class</th>
-              <th>Stream</th>
+              <th>Assigned Stream</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -464,7 +549,7 @@ ADMIN_TEMPLATE = """
       </div>
 
       <form method="post" action="/admin/add-student" style="margin-top:14px;">
-        <h4 style="margin:0 0 8px 0;">ကျောင်းသားအသစ် ထည့်သွင်းရန်</h4>
+        <h4 style="margin:0 0 8px 0;">ကျောင်းသားအသစ် နှင့် သက်ဆိုင်ရာ ဘာသာတွဲ ID သတ်မှတ်ရန်</h4>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px;">
           <input name="student_code" type="text" class="form-control" placeholder="ID (e.g. STU-2026-005)" required>
           <input name="name" type="text" class="form-control" placeholder="ကျောင်းသားအမည်" required>
@@ -510,12 +595,44 @@ def index():
     if code not in STREAMS:
         code = "STEAMS-1"
 
+    auth_error = request.args.get("err")
+    is_admin = session.get("role") == "admin"
+
     conn = get_db()
-    lessons = conn.execute(
-        "SELECT id, chapter, lesson, done FROM progress WHERE stream_code = ? ORDER BY id",
-        (code,),
-    ).fetchall()
-    done_count, total_count, completion = get_stream_completion(conn, code)
+    verified_student = None
+    if not is_admin:
+        verified_map = session.get("verified_streams", {})
+        saved_code = verified_map.get(code)
+        if saved_code:
+            verified_student = verify_stream_student(conn, code, saved_code)
+
+    can_study = is_admin or (verified_student is not None)
+
+    if verified_student:
+        student_info = {
+            "student_code": verified_student["student_code"],
+            "name": verified_student["name"],
+            "class_name": verified_student["class_name"],
+        }
+    else:
+        student_info = {
+            "student_code": "LOCKED",
+            "name": "School Admin (Full Access)" if is_admin else "Student ID Required",
+            "class_name": "Grade 12",
+        }
+
+    lessons = []
+    done_count = 0
+    total_count = 0
+    completion = 0.0
+
+    if can_study:
+        lessons = conn.execute(
+            "SELECT id, chapter, lesson, done FROM progress WHERE stream_code = ? ORDER BY id",
+            (code,),
+        ).fetchall()
+        done_count, total_count, completion = get_stream_completion(conn, code)
+
     conn.close()
 
     return render_template_string(
@@ -523,11 +640,55 @@ def index():
         streams=STREAMS,
         active_code=code,
         active_stream=STREAMS[code],
+        is_admin=is_admin,
+        can_study=can_study,
+        verified_student=verified_student,
+        entered_student_id=verified_student["student_code"] if verified_student else "",
+        student_info=student_info,
         lessons=lessons,
         done_count=done_count,
         total_count=total_count,
         completion=completion,
+        auth_error=auth_error,
     )
+
+
+@app.route("/verify-student", methods=["POST"])
+def verify_student():
+    init_db()
+    stream_code = request.form.get("stream", "STEAMS-1")
+    if stream_code not in STREAMS:
+        stream_code = "STEAMS-1"
+    student_id = request.form.get("student_id", "").strip().upper()
+
+    conn = get_db()
+    student = verify_stream_student(conn, stream_code, student_id)
+    conn.close()
+
+    if student is None:
+        return redirect(
+            url_for(
+                "index",
+                stream=stream_code,
+                err=f"'{student_id}' သည် {stream_code} ဘာသာတွဲအတွက် Admin သတ်မှတ်ထားသော Student ID မဟုတ်ပါ (သို့မဟုတ် မှားယွင်းနေပါသည်)။",
+            )
+        )
+
+    verified_map = dict(session.get("verified_streams", {}))
+    verified_map[stream_code] = student["student_code"]
+    session["verified_streams"] = verified_map
+    return redirect(url_for("index", stream=stream_code))
+
+
+@app.route("/clear-student")
+def clear_student():
+    stream_code = request.args.get("stream", "STEAMS-1")
+    if stream_code not in STREAMS:
+        stream_code = "STEAMS-1"
+    verified_map = dict(session.get("verified_streams", {}))
+    verified_map.pop(stream_code, None)
+    session["verified_streams"] = verified_map
+    return redirect(url_for("index", stream=stream_code))
 
 
 @app.route("/toggle", methods=["POST"])
@@ -535,7 +696,26 @@ def toggle():
     init_db()
     lesson_id = request.form.get("id")
     stream_code = request.form.get("stream", "STEAMS-1")
+    if stream_code not in STREAMS:
+        stream_code = "STEAMS-1"
+
+    is_admin = session.get("role") == "admin"
     conn = get_db()
+    verified_student = None
+    if not is_admin:
+        saved_code = session.get("verified_streams", {}).get(stream_code)
+        verified_student = verify_stream_student(conn, stream_code, saved_code)
+
+    if not is_admin and verified_student is None:
+        conn.close()
+        return redirect(
+            url_for(
+                "index",
+                stream=stream_code,
+                err=f"{stream_code} ဘာသာတွဲကို လေ့လာ/ပြင်ဆင်ရန် သက်ဆိုင်ရာ Student ID ဖြင့် အတည်ပြုပါ။",
+            )
+        )
+
     row = conn.execute("SELECT done FROM progress WHERE id = ?", (lesson_id,)).fetchone()
     if row is not None:
         new_val = 0 if row["done"] else 1
@@ -648,7 +828,7 @@ def change_password():
 @admin_required
 def add_student():
     init_db()
-    student_code = request.form.get("student_code", "").strip()
+    student_code = request.form.get("student_code", "").strip().upper()
     name = request.form.get("name", "").strip()
     class_name = request.form.get("class_name", "").strip()
     stream_code = request.form.get("stream_code", "STEAMS-1").strip()
@@ -667,7 +847,7 @@ def add_student():
         )
         conn.commit()
         conn.close()
-        return redirect(url_for("admin_panel", ok=f"ကျောင်းသား {student_code} ({name}) ထည့်သွင်းပြီးပါပြီ။"))
+        return redirect(url_for("admin_panel", ok=f"ကျောင်းသား {student_code} ({name}) ကို {stream_code} အတွက် သတ်မှတ်ထည့်သွင်းပြီးပါပြီ။"))
     except sqlite3.IntegrityError:
         conn.close()
         return redirect(url_for("admin_panel", err=f"Student ID {student_code} ရှိပြီးသား ဖြစ်နေပါသည်။"))
