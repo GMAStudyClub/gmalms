@@ -1006,6 +1006,19 @@ def add_student():
         return redirect(url_for("admin_panel", err=f"Student ID {student_code} ရှိပြီးသား ဖြစ်နေပါသည်။"))
 
 
+
+# --- GMALMS_SERVE_CHAPTER_FOLDERS ---
+import os as _chapter_os
+from flask import send_from_directory
+
+@app.route("/chapter<int:ch_num>/<path:filename>")
+def serve_chapter_asset(ch_num, filename):
+    if ch_num in range(1, 7):
+        folder = _chapter_os.path.join(app.root_path, f"chapter{ch_num}")
+        return send_from_directory(folder, filename)
+    return "Not Found", 404
+# --- END GMALMS_SERVE_CHAPTER_FOLDERS ---
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
