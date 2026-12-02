@@ -467,6 +467,34 @@ INDEX_TEMPLATE = """
       document.getElementById("stream-form").submit();
     }
   </script>
+<!-- GMALMS_BIO_BOX_START -->
+<div id=\"gmalms-bio-box\" style=\"display:none;margin:14px 0;padding:14px;border:1px solid #1b4332;border-radius:10px;background:#ecfdf5;\">
+  <div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;\">
+    <strong style=\"color:#1b4332;\">ဇီဝဗေဒ (Grade 12) — သင်ခန်းစာများ (Chapter 1 - 6)</strong>
+    <button type=\"button\" onclick=\"document.getElementById('gmalms-bio-box').style.display='none'\" style=\"padding:2px 8px;cursor:pointer;\">ပိတ်ရန်</button>
+  </div>
+  <div style=\"display:flex;flex-wrap:wrap;gap:8px;\">
+    <a href=\"/chapter1/chapter1.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 1</a>
+    <a href=\"/chapter2/chapter2.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 2</a>
+    <a href=\"/chapter3/chapter3.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 3</a>
+    <a href=\"/chapter4/chapter4.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 4</a>
+    <a href=\"/chapter5/chapter5.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 5</a>
+    <a href=\"/chapter6/chapter6.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 6</a>
+  </div>
+</div>
+<script>
+document.addEventListener('click', function(e) {
+  var t = (e.target.innerText || e.target.textContent || '').trim();
+  if (t.indexOf('ဇီဝဗေဒ') !== -1 || t.toLowerCase().indexOf('bio') !== -1) {
+    var box = document.getElementById('gmalms-bio-box');
+    if (box) {
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+});
+</script>
+<!-- GMALMS_BIO_BOX_END -->
 </body>
 </html>
 """
@@ -513,6 +541,34 @@ LOGIN_TEMPLATE = """
       </form>
     </div>
   </div>
+<!-- GMALMS_BIO_BOX_START -->
+<div id=\"gmalms-bio-box\" style=\"display:none;margin:14px 0;padding:14px;border:1px solid #1b4332;border-radius:10px;background:#ecfdf5;\">
+  <div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;\">
+    <strong style=\"color:#1b4332;\">ဇီဝဗေဒ (Grade 12) — သင်ခန်းစာများ (Chapter 1 - 6)</strong>
+    <button type=\"button\" onclick=\"document.getElementById('gmalms-bio-box').style.display='none'\" style=\"padding:2px 8px;cursor:pointer;\">ပိတ်ရန်</button>
+  </div>
+  <div style=\"display:flex;flex-wrap:wrap;gap:8px;\">
+    <a href=\"/chapter1/chapter1.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 1</a>
+    <a href=\"/chapter2/chapter2.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 2</a>
+    <a href=\"/chapter3/chapter3.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 3</a>
+    <a href=\"/chapter4/chapter4.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 4</a>
+    <a href=\"/chapter5/chapter5.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 5</a>
+    <a href=\"/chapter6/chapter6.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 6</a>
+  </div>
+</div>
+<script>
+document.addEventListener('click', function(e) {
+  var t = (e.target.innerText || e.target.textContent || '').trim();
+  if (t.indexOf('ဇီဝဗေဒ') !== -1 || t.toLowerCase().indexOf('bio') !== -1) {
+    var box = document.getElementById('gmalms-bio-box');
+    if (box) {
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+});
+</script>
+<!-- GMALMS_BIO_BOX_END -->
 </body>
 </html>
 """
@@ -652,6 +708,34 @@ ADMIN_TEMPLATE = """
       </form>
     </div>
   </div>
+<!-- GMALMS_BIO_BOX_START -->
+<div id=\"gmalms-bio-box\" style=\"display:none;margin:14px 0;padding:14px;border:1px solid #1b4332;border-radius:10px;background:#ecfdf5;\">
+  <div style=\"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;\">
+    <strong style=\"color:#1b4332;\">ဇီဝဗေဒ (Grade 12) — သင်ခန်းစာများ (Chapter 1 - 6)</strong>
+    <button type=\"button\" onclick=\"document.getElementById('gmalms-bio-box').style.display='none'\" style=\"padding:2px 8px;cursor:pointer;\">ပိတ်ရန်</button>
+  </div>
+  <div style=\"display:flex;flex-wrap:wrap;gap:8px;\">
+    <a href=\"/chapter1/chapter1.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 1</a>
+    <a href=\"/chapter2/chapter2.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 2</a>
+    <a href=\"/chapter3/chapter3.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 3</a>
+    <a href=\"/chapter4/chapter4.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 4</a>
+    <a href=\"/chapter5/chapter5.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 5</a>
+    <a href=\"/chapter6/chapter6.html\" style=\"padding:6px 12px;background:#1b4332;color:#fff;text-decoration:none;border-radius:6px;\">Chapter 6</a>
+  </div>
+</div>
+<script>
+document.addEventListener('click', function(e) {
+  var t = (e.target.innerText || e.target.textContent || '').trim();
+  if (t.indexOf('ဇီဝဗေဒ') !== -1 || t.toLowerCase().indexOf('bio') !== -1) {
+    var box = document.getElementById('gmalms-bio-box');
+    if (box) {
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+});
+</script>
+<!-- GMALMS_BIO_BOX_END -->
 </body>
 </html>
 """
