@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>အပိုင်း-၃: အရေးသင်ခန်းစာ</title>
+<style>
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --border: #d2d2d7;
+  --soft: #f0f6ff;
+  --done: #1b7f3b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 96px;
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Myanmar", "Padauk", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.88;
+  font-size: 16px;
+}
+.wrap { max-width: 880px; margin: 0 auto; }
+.nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.nav a {
+  text-decoration: none;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav a.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.nav a.done-step::after { content: " ✓"; }
+.nav a.locked-step { opacity: 0.55; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px;
+  margin-bottom: 20px;
+}
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+h1 { font-size: 26px; margin: 0 0 10px; line-height: 1.4; }
+h2 { font-size: 20px; margin: 24px 0 10px; line-height: 1.5; color: var(--accent); }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li { margin-bottom: 7px; }
+.box {
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.complete-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.done-badge {
+  color: var(--done);
+  font-weight: 700;
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.btn {
+  display: inline-block;
+  text-decoration: none;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.btn-back {
+  background: var(--surface);
+  color: var(--text);
+}
+.btn-next {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  margin-left: auto;
+}
+.btn-next.disabled {
+  background: #a1a1a6;
+  border-color: #a1a1a6;
+  cursor: not-allowed;
+}
+.warn-msg {
+  color: #c41e1e;
+  font-size: 14px;
+  margin-top: 10px;
+  min-height: 20px;
+}
+
+.nav a.home-btn {
+  background: #1d1d1f;
+  color: #ffffff;
+  border-color: #1d1d1f;
+}
+.nav a.home-btn:hover {
+  opacity: 0.88;
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/" class="home-btn">🏠 Home</a><a href="index.html" data-step="0" class="">1. မာတိကာ</a>
+<a href="part1-speaking.html" data-step="1" class="">2. အပိုင်း-၁ အပြော</a>
+<a href="part2-reading.html" data-step="2" class="">3. အပိုင်း-၂ အဖတ်အရွတ်</a>
+<a href="part3-writing.html" data-step="3" class="active">4. အပိုင်း-၃ အရေး</a></nav>
+  <article class="card">
+    <div class="tag">Grade 12 Myanmar • အပိုင်း-၃</div>
+    <h1>အပိုင်း-၃: အရေးသင်ခန်းစာ</h1>
+    
+        <h2>အခန်း ၁။ စာရေးသားရန်အကြောင်းအရာရွေးချယ်မှု</h2>
+        <p>အကြောင်းအရာရွေးချယ်မှုနှင့် မလုပ်မဖြစ် ပြုလုပ်ရသည့် အကြောင်းအရာ၏ နယ်နိမိတ်ကန့်သတ်မှုကို စနစ်တကျ သတ်မှတ်ရသည်။</p>
+        <h2>အခန်း ၂။ စာရေးသားရန် အကြောင်းအရာစီစဉ်ဖွဲ့စည်းခြင်း</h2>
+        <p>အချက်အလက်များကို စနစ်တကျ စီစဉ်ဖွဲ့စည်းခြင်းနှင့် အစီအစဉ်ကောင်း၏ သဘောလက္ခဏာ (၃) ရပ်တို့ကို လေ့လာရသည်။</p>
+        <h2>အခန်း ၃။ ရေးဟန်အမျိုးမျိုးကို အသုံးပြုခြင်း</h2>
+        <p>ရေးဟန်၏ သွင်ပြင် (၃) ရပ်နှင့် “စကားပြေရေးဟန်ကောင်း၏ အခြေခံလက္ခဏာများ” တို့ကို လေ့လာပြီး လက်တွေ့ရေးသား လေ့ကျင့်ရသည်။</p>
+        
+
+    <div class="status-bar">
+      <label class="complete-row">
+        <input type="checkbox" id="chk-complete">
+        <span>ဤသင်ခန်းစာကို လေ့လာပြီးမြောက်ပါသည်</span>
+      </label>
+      <span id="done-badge" class="done-badge"></span>
+    </div>
+    <div id="warn-msg" class="warn-msg"></div>
+
+    <div class="pager">
+      <a id="btn-back" class="btn btn-back" href="part2-reading.html">← Back</a>
+      <a id="btn-next" class="btn btn-next" href="index.html" data-finish="1">ပြီးဆုံးပါပြီ (မာတိကာ) ✓</a>
+    </div>
+  </article>
+</div>
+
+<script>
+(function() {
+  var STEP_IDX = 3;
+  var TOTAL_STEPS = 4;
+  var STORAGE_KEY = 'gmalms_g12_mm_completed_step';
+
+  function getCompletedStep() {
+    var v = parseInt(localStorage.getItem(STORAGE_KEY) || '-1', 10);
+    return isNaN(v) ? -1 : v;
+  }
+
+  function setCompletedStep(val) {
+    var cur = getCompletedStep();
+    if (val > cur) {
+      localStorage.setItem(STORAGE_KEY, String(val));
+    }
+  }
+
+  var chk = document.getElementById('chk-complete');
+  var badge = document.getElementById('done-badge');
+  var warn = document.getElementById('warn-msg');
+  var nextBtn = document.getElementById('btn-next');
+
+  function refreshUI() {
+    var comp = getCompletedStep();
+    var isDone = (STEP_IDX <= comp);
+    if (chk) chk.checked = isDone;
+    if (badge) {
+      badge.textContent = isDone ? 'ပြီးမြောက်ပါပြီ ✓' : 'မပြီးသေးပါ (အမှန်ခြစ်ပါ)';
+    }
+
+    // Top nav steps: ပြီးမြောက်ပြီးသား သို့မဟုတ် လက်ရှိ/နောက်တစ်ဆင့်သာ ဝင်ခွင့်ပြုမည် (မကျော်နိုင်)
+    document.querySelectorAll('.nav a[data-step]').forEach(function(a) {
+      var s = parseInt(a.getAttribute('data-step'), 10);
+      a.classList.remove('done-step', 'locked-step');
+      if (s <= comp) {
+        a.classList.add('done-step');
+      }
+      if (s > comp + 1 && s !== STEP_IDX) {
+        a.classList.add('locked-step');
+      }
+    });
+
+    if (nextBtn && nextBtn.getAttribute('data-next')) {
+      if (!isDone) {
+        nextBtn.classList.add('disabled');
+      } else {
+        nextBtn.classList.remove('disabled');
+      }
+    }
+  }
+
+  if (chk) {
+    chk.addEventListener('change', function() {
+      if (chk.checked) {
+        // ရှေ့သင်ခန်းစာ မပြီးသေးရင် ကျော်ပြီး ခြစ်လို့မရအောင် စစ်ခြင်း
+        if (STEP_IDX > 0 && getCompletedStep() < STEP_IDX - 1) {
+          chk.checked = false;
+          if (warn) warn.textContent = 'အရင် သင်ခန်းစာအမှတ် ' + STEP_IDX + ' ကို အစဉ်လိုက် ပြီးမြောက်အောင် အရင်လေ့လာပါ။';
+          return;
+        }
+        setCompletedStep(STEP_IDX);
+        if (warn) warn.textContent = '';
+      } else {
+        // ပြီးမြောက်ပြီးသားကို ပြန်ဖြုတ်လိုပါက အဲဒီအဆင့်အထိ ပြန်ချိန်မည်
+        localStorage.setItem(STORAGE_KEY, String(STEP_IDX - 1));
+      }
+      refreshUI();
+    });
+  }
+
+  // Top nav မှ သင်ခန်းစာကျော်နှိပ်ခြင်းကို တားဆီးခြင်း
+  document.querySelectorAll('.nav a[data-step]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var targetStep = parseInt(a.getAttribute('data-step'), 10);
+      var comp = getCompletedStep();
+      if (targetStep > comp + 1) {
+        e.preventDefault();
+        if (warn) {
+          warn.textContent = 'သင်ခန်းစာများကို ကျော်၍ မရပါ။ သင်ခန်းစာအမှတ် ' + (comp + 2) + ' ကို အစဉ်လိုက် ပြီးမြောက်အောင် အရင်လေ့လာပါ။';
+        }
+      }
+    });
+  });
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function(e) {
+      var comp = getCompletedStep();
+      if (STEP_IDX > comp) {
+        e.preventDefault();
+        if (warn) {
+          warn.textContent = 'ဤသင်ခန်းစာကို လေ့လာပြီးကြောင်း အမှန်ခြစ် (✓) နှိပ်ပြီးမှ Next ဖြင့် ဆက်သွားနိုင်ပါမည်။';
+        }
+      }
+    });
+  }
+
+  refreshUI();
+})();
+</script>
+
+</body>
+</html>
