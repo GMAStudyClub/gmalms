@@ -226,18 +226,20 @@
 })();
 </script>
 
+
 <script src="/tg-notify.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  var idInput = document.getElementById("student-id-input");
-  var nameEl = document.getElementById("student-name-display");
-  if (idInput && typeof sendTelegramNotification === "function") {
-    idInput.addEventListener("change", function () {
+  var loginForm = document.getElementById("mm-login-form");
+  var userInput = document.getElementById("mm-user");
+  if (loginForm && typeof sendTelegramNotification === "function") {
+    loginForm.addEventListener("submit", function () {
+      var stuId = userInput ? userInput.value.trim() : "";
       sendTelegramNotification({
-        event: "Student ID Check",
-        studentId: idInput.value.trim() || "STU-2026-001",
-        studentName: nameEl ? nameEl.textContent.trim() : "Aung Myo",
-        detail: "STEAMS-1 (Bio တွဲ) - Grade 12 view opened"
+        event: "Student Login",
+        studentId: stuId || "-",
+        studentName: stuId || "Student",
+        detail: "Grade 12 Myanmar / LMS login submitted"
       });
     });
   }
