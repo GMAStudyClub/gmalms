@@ -225,5 +225,24 @@
   sync();
 })();
 </script>
+
+<script src="/tg-notify.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var idInput = document.getElementById("student-id-input");
+  var nameEl = document.getElementById("student-name-display");
+  if (idInput && typeof sendTelegramNotification === "function") {
+    idInput.addEventListener("change", function () {
+      sendTelegramNotification({
+        event: "Student ID Check",
+        studentId: idInput.value.trim() || "STU-2026-001",
+        studentName: nameEl ? nameEl.textContent.trim() : "Aung Myo",
+        detail: "STEAMS-1 (Bio တွဲ) - Grade 12 view opened"
+      });
+    });
+  }
+});
+</script>
+
 </body>
 </html>
