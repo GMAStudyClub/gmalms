@@ -495,6 +495,222 @@ document.addEventListener('click', function(e) {
 });
 </script>
 <!-- GMALMS_BIO_BOX_END -->
+<div id="gmalms-mm-box" style="display:none;margin-top:16px;padding:18px;border:1.5px solid #0071e3;border-radius:16px;background:#f0f6ff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <strong style="color:#0071e3;font-size:17px;">၁။ မြန်မာစာ (Grade 12) — မာတိကာနှင့် ခေါင်းစဉ်များ</strong>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="gmalms-student-badge" style="font-size:12px;background:#1b7f3b;color:#fff;padding:3px 10px;border-radius:999px;">Student Verified</span>
+      <button type="button" id="gmalms-mm-logout" style="font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;cursor:pointer;">Logout</button>
+    </div>
+  </div>
+  <p style="margin:8px 0 12px;color:#424245;font-size:14px;">Student Account ဝင်ရောက်ပြီးသော ကျောင်းသား/ကျောင်းသူများသာ ကြည့်ရှုနိုင်သော မာတိကာနှင့် ခေါင်းစဉ်များ —</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <select id="gmalms-mm-select" disabled style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1.5px solid #0071e3;background:#ffffff;color:#1d1d1f;font-size:15px;font-weight:600;">
+      <option value="">-- မာတိကာ / ခေါင်းစဉ် ရွေးချယ်ရန် --</option>
+      <option value="/pg_version/myanmar/index.html">၁. မာတိကာ — ဒွါဒသမတန်း မြန်မာစာ</option>
+      <option value="/pg_version/myanmar/part1-speaking.html">၂. အပိုင်း-၁: အပြောသင်ခန်းစာ (မွမ်းမံသံ၊ နည်းလမ်း၊ ပရိယာယ်)</option>
+      <option value="/pg_version/myanmar/part2-reading.html">၃. အပိုင်း-၂: အဖတ်အရွတ်သင်ခန်းစာ (စကားပြေ၊ ကဗျာ၊ ပြဇာတ်)</option>
+      <option value="/pg_version/myanmar/part3-writing.html">၄. အပိုင်း-၃: အရေးသင်ခန်းစာ (အကြောင်းအရာ၊ ဖွဲ့စည်းမှု၊ ရေးဟန်)</option>
+    </select>
+    <button type="button" id="gmalms-mm-go" disabled style="padding:10px 16px;border:none;border-radius:10px;background:#0071e3;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">ဖွင့်ရန် →</button>
+  </div>
+</div>
+
+<div id="gmalms-mm-login-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);align-items:center;justify-content:center;z-index:9999;padding:16px;">
+  <div style="background:#fff;color:#1d1d1f;max-width:360px;width:100%;border-radius:16px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 8px;font-size:18px;">Student Account ဝင်ရန် လိုအပ်ပါသည်</h3>
+    <p style="margin:0 0 12px;font-size:14px;color:#6e6e73;">မာတိကာနှင့် မြန်မာစာ သင်ခန်းစာများကို ကြည့်ရှုရန် Student Account ဖြင့် ဝင်ရောက်ပါ။</p>
+    <form id="gmalms-mm-login-form">
+      <input id="gmalms-mm-user" type="text" placeholder="Student ID / Username" required style="width:100%;padding:9px 12px;margin-bottom:10px;border:1px solid #d2d2d7;border-radius:8px;box-sizing:border-box;">
+      <input id="gmalms-mm-pass" type="password" placeholder="Password" required style="width:100%;padding:9px 12px;margin-bottom:12px;border:1px solid #d2d2d7;border-radius:8px;box-sizing:border-box;">
+      <div id="gmalms-mm-err" style="color:#c41e1e;font-size:13px;margin-bottom:10px;display:none;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="gmalms-mm-cancel" style="padding:8px 12px;border:1px solid #d2d2d7;background:#f5f5f7;border-radius:8px;cursor:pointer;">ပိတ်ရန်</button>
+        <button type="submit" style="padding:8px 14px;border:none;background:#0071e3;color:#fff;border-radius:8px;font-weight:600;cursor:pointer;">Student Login</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .gmalms-mm-highlight {
+    background: #fff3cd !important;
+    border-left: 4px solid #0071e3 !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    color: #004c99 !important;
+  }
+</style>
+
+<script>
+(function() {
+  var STUDENT_KEY = 'gmalms_student_logged_in';
+
+  function isStudentLoggedIn() {
+    if (localStorage.getItem(STUDENT_KEY) === '1') return true;
+    var u = window.CURRENT_USER || window.currentUser || null;
+    if (u && typeof u === 'object') {
+      var role = String(u.role || u.account_type || u.type || '').toLowerCase();
+      if (!role || role.indexOf('student') !== -1) return true;
+    }
+    return false;
+  }
+
+  function syncStudentAccess() {
+    var box = document.getElementById('gmalms-mm-box');
+    var sel = document.getElementById('gmalms-mm-select');
+    var goBtn = document.getElementById('gmalms-mm-go');
+    var ok = isStudentLoggedIn();
+
+    if (ok) {
+      if (box) box.style.display = 'block';
+      if (sel) sel.disabled = false;
+      if (goBtn) goBtn.disabled = false;
+    } else {
+      if (box) box.style.display = 'none';
+      if (sel) {
+        sel.value = '';
+        sel.disabled = true;
+      }
+      if (goBtn) goBtn.disabled = true;
+    }
+  }
+
+  function highlightMyanmarItems() {
+    document.querySelectorAll('a, button, li, div, span').forEach(function(el) {
+      var txt = (el.textContent || '').trim();
+      if ((txt === '၁။ မြန်မာစာ' || txt.indexOf('မြန်မာစာ') !== -1) && txt.length < 30 && !el.closest('#gmalms-mm-box')) {
+        el.classList.add('gmalms-mm-highlight');
+      }
+    });
+  }
+
+  function openMmModal() {
+    var modal = document.getElementById('gmalms-mm-login-modal');
+    var err = document.getElementById('gmalms-mm-err');
+    if (err) err.style.display = 'none';
+    if (modal) modal.style.display = 'flex';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    highlightMyanmarItems();
+    syncStudentAccess();
+  });
+
+  var logoutBtn = document.getElementById('gmalms-mm-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function() {
+      localStorage.removeItem(STUDENT_KEY);
+      syncStudentAccess();
+    });
+  }
+
+  var goBtn = document.getElementById('gmalms-mm-go');
+  var sel = document.getElementById('gmalms-mm-select');
+  if (goBtn && sel) {
+    goBtn.addEventListener('click', function() {
+      if (!isStudentLoggedIn()) {
+        openMmModal();
+        return;
+      }
+      if (sel.value) {
+        window.location.href = sel.value;
+      }
+    });
+    sel.addEventListener('change', function() {
+      if (!isStudentLoggedIn()) {
+        sel.value = '';
+        openMmModal();
+        return;
+      }
+      if (sel.value) {
+        window.location.href = sel.value;
+      }
+    });
+  }
+
+  var cancelBtn = document.getElementById('gmalms-mm-cancel');
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', function() {
+      var modal = document.getElementById('gmalms-mm-login-modal');
+      if (modal) modal.style.display = 'none';
+      syncStudentAccess();
+    });
+  }
+
+  var form = document.getElementById('gmalms-mm-login-form');
+  if (form) {
+    form.addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      var u = document.getElementById('gmalms-mm-user').value.trim();
+      var p = document.getElementById('gmalms-mm-pass').value;
+      var err = document.getElementById('gmalms-mm-err');
+      if (u && p) {
+        localStorage.setItem(STUDENT_KEY, '1');
+        var modal = document.getElementById('gmalms-mm-login-modal');
+        if (modal) modal.style.display = 'none';
+        syncStudentAccess();
+        var box = document.getElementById('gmalms-mm-box');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (err) {
+        err.textContent = 'Student ID / Username နှင့် Password ထည့်ပါ။';
+        err.style.display = 'block';
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('#gmalms-mm-box') || e.target.closest('#gmalms-mm-login-modal')) return;
+    var target = e.target.closest('a, button, li, div');
+    var raw = (target ? target.innerText : (e.target.innerText || e.target.textContent || '')).trim();
+    if (!raw) return;
+    if (raw.indexOf('မြန်မာစာ') !== -1 || raw.toLowerCase().indexOf('myanmar') !== -1) {
+      if (!isStudentLoggedIn()) {
+        e.preventDefault();
+        e.stopPropagation();
+        syncStudentAccess();
+        openMmModal();
+      } else {
+        syncStudentAccess();
+        var box = document.getElementById('gmalms-mm-box');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  }, true);
+})();
+</script>
+<!-- GMALMS_MM_BOX_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="gmalms-hide-checklist-style">
+  /* Checklist container ကို ဖျောက်ရန် */
+</style>
+<script id="gmalms-hide-checklist-script">
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('h1, h2, h3, h4, h5, div, section').forEach(function(el) {
+    if ((el.textContent || '').trim() === 'Sequential Chapter Checklist') {
+      var box = el.closest('.card, .checklist-box, section, div');
+      if (box && box.parentElement && !box.querySelector('[data-subjects]')) {
+        box.style.display = 'none';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+  });
+});
+</script>
+
 </body>
 </html>
 """
@@ -1018,6 +1234,16 @@ def serve_chapter_asset(ch_num, filename):
         return send_from_directory(folder, filename)
     return "Not Found", 404
 # --- END GMALMS_SERVE_CHAPTER_FOLDERS ---
+
+
+import os as _os
+from flask import send_from_directory as _send_from_directory
+
+@app.route("/pg_version/myanmar/", defaults={"filename": "index.html"})
+@app.route("/pg_version/myanmar/<path:filename>")
+def gmalms_pg_myanmar(filename):
+    mm_dir = _os.path.expanduser("~/gmalms/pg_version/myanmar")
+    return _send_from_directory(mm_dir, filename)
 
 if __name__ == "__main__":
     init_db()

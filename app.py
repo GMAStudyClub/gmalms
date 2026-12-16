@@ -512,6 +512,7 @@ document.addEventListener('click', function(e) {
       <option value="/pg_version/myanmar/part1-speaking.html">၂. အပိုင်း-၁: အပြောသင်ခန်းစာ (မွမ်းမံသံ၊ နည်းလမ်း၊ ပရိယာယ်)</option>
       <option value="/pg_version/myanmar/part2-reading.html">၃. အပိုင်း-၂: အဖတ်အရွတ်သင်ခန်းစာ (စကားပြေ၊ ကဗျာ၊ ပြဇာတ်)</option>
       <option value="/pg_version/myanmar/part3-writing.html">၄. အပိုင်း-၃: အရေးသင်ခန်းစာ (အကြောင်းအရာ၊ ဖွဲ့စည်းမှု၊ ရေးဟန်)</option>
+<option value="/pg_version/english/index.html">၅. မာတိကာ - ဒွါဒသမတန်း အင်္ဂလိပ်စာ (Units 1-12, Reviews 1-4, Poems 1-4)</option>
     </select>
     <button type="button" id="gmalms-mm-go" disabled style="padding:10px 16px;border:none;border-radius:10px;background:#0071e3;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">ဖွင့်ရန် →</button>
   </div>
@@ -1244,6 +1245,13 @@ from flask import send_from_directory as _send_from_directory
 def gmalms_pg_myanmar(filename):
     mm_dir = _os.path.expanduser("~/gmalms/pg_version/myanmar")
     return _send_from_directory(mm_dir, filename)
+
+@app.route("/pg_version/english/", defaults={"filename": "index.html"})
+@app.route("/pg_version/english/<path:filename>")
+def gmalms_pg_english(filename):
+    en_dir = _os.path.expanduser("~/gmalms/pg_version/english")
+    return _send_from_directory(en_dir, filename)
+
 
 if __name__ == "__main__":
     init_db()
